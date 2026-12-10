@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #100e0c;
+  color: #f5f0e8;
+}
+
+button,
+input,
+select {
+  border-radius: 0;
+}

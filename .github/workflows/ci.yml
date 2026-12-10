@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - dev
+      - main
+  pull_request:
+    branches:
+      - dev
+      - main
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: 7eoboi
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: 7eoboi
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U 7eoboi -d 7eoboi"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install backend
+        run: pip install -r backend/requirements.txt
+
+      - name: Testes backend
+        working-directory: backend
+        env:
+          DATABASE_URL: postgresql://7eoboi:test@localhost:5432/7eoboi
+          TEST_DATABASE_URL: postgresql://7eoboi:test@localhost:5432/7eoboi_test
+        run: pytest -q
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend
+        working-directory: frontend
+        run: npm ci
+
+      - name: Testes frontend
+        working-directory: frontend
+        run: npm test
